@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use KARST-WSI, please cite it and the data/software it builds on."
+title: "KARST-WSI: a karst groundwater module for WSIMOD, tested across Ireland"
+authors:
+  - family-names: Dhole
+    given-names: Sohum Vivek
+version: 1.0.0
+date-released: 2026-11-30
+license: MIT
+repository-code: "https://github.com/sohumdhole/KARST-WSI"
+references:
+  - type: article
+    title: "Modelling water quantity and quality for integrated water cycle management with the Water Systems Integrated Modelling framework (WSIMOD) software"
+    authors: [{family-names: Dobson, given-names: Barnaby}, {family-names: Liu, given-names: Leyang}, {family-names: Mijic, given-names: Ana}]
+    journal: "Geoscientific Model Development"
+    volume: 17
+    start: 4495
+    end: 4513
+    year: 2024
+  - type: dataset
+    title: "Daily observed, modelled, and infilled river flows for an Irish hydrometric reference network of river flow stations"
+    authors: [{family-names: "O'Connor", given-names: Paul}, {family-names: Murphy, given-names: Conor}, {family-names: Cahill, given-names: Niamh}]
+    publisher: {name: Zenodo}
+    url: "https://zenodo.org/record/13943987"
+    year: 2024
+    license: CC-BY-4.0
+  - type: data
+    title: "Groundwater Karst Data Ireland; Bedrock Aquifers 1:100,000; Groundwater Recharge 1:40,000"
+    authors: [{name: "Geological Survey Ireland"}]
+    license: CC-BY-4.0
+  - type: data
+    title: "Catchments Data Package (April 2026); WFD River Sub-basins (Cycle 3); CORINE Land Cover 2024; Load Reduction Indicator data 2025; OSPAR RID 2025"
+    authors: [{name: "Environmental Protection Agency (Ireland)"}]
+    license: CC-BY-4.0
+  - type: data
+    title: "Daily station climate data"
+    authors: [{name: "Met Éireann"}]
+    license: CC-BY-4.0

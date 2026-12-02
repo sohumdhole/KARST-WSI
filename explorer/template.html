@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KARST-WSI scenario explorer</title>
+<style>
+.viz-root{color-scheme:light;--surface-1:#ffffff;--surface-2:#f6f6f6;--border:#e3e3e3;--text-primary:#191919;--text-secondary:#666666;
+ --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--good:#0a7d2c;--bad:#c22a2b;--track:#dcdcdc}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-1:#191919;--surface-2:#222222;
+ --border:#333333;--text-primary:#efefef;--text-secondary:#9c9c9c;--series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--good:#3fbf62;--bad:#eb6263;--track:#3a3a3a}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface-1:#191919;--surface-2:#222222;--border:#333333;--text-primary:#efefef;
+ --text-secondary:#9c9c9c;--series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--good:#3fbf62;--bad:#eb6263;--track:#3a3a3a}
+*{box-sizing:border-box}
+body{margin:0}
+.viz-root{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--surface-1);color:var(--text-primary);min-height:100vh;padding:24px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--text-secondary);font-size:14px;margin:0 0 20px;max-width:820px}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:20px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-secondary);margin:0 0 12px}
+label{display:block;font-size:13px;margin:14px 0 4px}
+label.row{display:flex;justify-content:space-between;gap:8px}
+label.row b{white-space:nowrap}
+.row{display:flex;justify-content:space-between;font-size:13px}
+.row b{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--series-1)}
+select{width:100%;padding:7px;border-radius:6px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);font-size:14px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.presets button{font-size:12px;padding:5px 9px;border-radius:6px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
+.presets button:hover{border-color:var(--series-1)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media (max-width:860px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px}
+.tile .k{font-size:12px;color:var(--text-secondary)}
+.tile .v{font-size:28px;font-weight:650;font-variant-numeric:tabular-nums;margin:4px 0}
+.tile .d{font-size:12px;color:var(--text-secondary)}
+.flag{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;margin-top:6px}
+.ok{color:var(--good);border:1px solid var(--good)}.no{color:var(--bad);border:1px solid var(--bad)}
+.chart{position:relative}
+svg text{fill:var(--text-secondary);font-size:11px}
+.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.12);color:var(--text-primary)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border)}
+th{color:var(--text-secondary);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--text-secondary);margin-top:16px}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin:4px 0 8px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+<h1>KARST-WSI scenario explorer</h1>
+<p class="sub">Explore how climate change and three management levers affect floods, water supply and nitrate in ten Irish catchments, including the karstic Fergus and Moy. Results come from a neural-network surrogate trained on runs of the KARST-WSI water-cycle model and tested on catchments it never saw.</p>
+<div class="grid">
+<div class="panel">
+<h2>Catchment</h2>
+<select id="catch"></select>
+<div class="d" id="cinfo" style="font-size:12px;color:var(--text-secondary);margin-top:6px"></div>
+<h2 style="margin-top:20px">Climate</h2>
+<label class="row"><span>Winter rainfall change</span><b id="v_dPw"></b></label><input type="range" id="dPw" min="-10" max="20" step="1" value="0">
+<label class="row"><span>Summer rainfall change</span><b id="v_dPs"></b></label><input type="range" id="dPs" min="-30" max="5" step="1" value="0">
+<label class="row"><span>Warming</span><b id="v_dT"></b></label><input type="range" id="dT" min="0" max="3" step="0.1" value="0">
+<div class="presets"><button data-p="0,0,0">Current</button><button data-p="8,-12,1">Moderate 2050</button><button data-p="15,-25,2.5">Severe 2080</button><button data-p="-5,-15,1.5">Drier</button></div>
+<h2 style="margin-top:20px">Management levers</h2>
+<label class="row"><span>Nitrogen export reduction on farmland</span><b id="v_N"></b></label><input type="range" id="N" min="0" max="40" step="1" value="0">
+<label class="row"><span>Summer abstraction (share of mean flow)</span><b id="v_A"></b></label><input type="range" id="A" min="0" max="8" step="0.5" value="2">
+<label class="row"><span>Karst flood storage (turlough / wetland enhancement)</span><b id="v_NFM"></b></label><input type="range" id="NFM" min="0" max="100" step="5" value="0">
+</div>
+<div>
+<div class="tiles">
+<div class="tile"><div class="k">Flood peak (OPW)</div><div class="v" id="t_flood"></div><div class="d">mean annual maximum vs today</div><span class="flag" id="f_flood"></span></div>
+<div class="tile"><div class="k">Supply reliability (Uisce Éireann)</div><div class="v" id="t_rel"></div><div class="d" id="d_rel"></div><span class="flag" id="f_rel"></span></div>
+<div class="tile"><div class="k">Nitrate (EPA)</div><div class="v" id="t_no3"></div><div class="d">mg/l N, target ≤ 2.6</div><span class="flag" id="f_no3"></span></div>
+<div class="tile"><div class="k">Farming index (DAFM)</div><div class="v" id="t_farm"></div><div class="d">stated assumption, target ≥ 85</div><span class="flag" id="f_farm"></span></div>
+</div>
+<div class="panel">
+<h2>All ten catchments under these settings: nitrate</h2>
+<div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>Simulated nitrate (mg/l N)</span><span><span class="sw" style="background:var(--text-secondary);height:2px;vertical-align:3px"></span>EPA target 2.6 mg/l N</span></div>
+<div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+</div>
+<div class="panel" style="margin-top:16px">
+<h2>Most robust portfolios (full model, 400 states of the world)</h2>
+<table id="rank"><thead><tr><th>Portfolio</th><th style="text-align:right">Meets all targets</th><th style="text-align:right">Nitrate</th><th style="text-align:right">Supply reliability</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+</div>
+<p class="note">Surrogate accuracy on held-out catchments: flood R² __R2F__, supply reliability R² __R2R__, nitrate R² __R2N__. The farming index and abstraction levels are transparent assumptions, not economic estimates. Model: KARST-WSI (WSIMOD extension) calibrated on IHRN v2 flows 1983-2002 and validated 2003-2022. Data: EPA, GSI, Met Éireann, IHRN v2 (O'Connor et al.), all CC BY 4.0. Research prototype: not for operational decisions.</p>
+</div>
+</div>
+<script>
+const S = __SURROGATE__;
+const RANK = __RANK__;
+const $ = id => document.getElementById(id);
+const names = Object.keys(S.catchments);
+names.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n.charAt(0) + n.slice(1).toLowerCase(); $('catch').appendChild(o); });
+$('catch').value = 'FERGUS';
+function mlp(x){
+  let h = x.map((v,i) => (v - S.x_mean[i]) / S.x_std[i]);
+  for (let L = 0; L < S.weights.length; L++){
+    const W = S.weights[L], b = S.biases[L], out = new Array(b.length).fill(0);
+    for (let j = 0; j < b.length; j++){ let s = b[j]; for (let i = 0; i < h.length; i++) s += h[i] * W[i][j]; out[j] = (L < S.weights.length - 1) ? Math.max(0, s) : s; }
+    h = out;
+  }
+  return h.map((v,i) => v * S.y_std[i] + S.y_mean[i]);
+}
+function predict(name, s){
+  const c = S.catchments[name];
+  const [flood, rel, no3] = mlp([c.karst_index, c.frac_arable, c.frac_pasture, c.P_mean, s.dPw, s.dPs, s.dT, s.NFM, s.N, s.A]);
+  return {flood, rel: Math.min(100, Math.max(0, rel)), no3: Math.max(0, no3), farm: 100 - 50 * s.N - 2 * s.NFM};
+}
+function state(){ return {dPw:+$('dPw').value/100, dPs:+$('dPs').value/100, dT:+$('dT').value, N:+$('N').value/100, A:+$('A').value/100, NFM:+$('NFM').value/100}; }
+const SQ = {dPw:0,dPs:0,dT:0,N:0,A:0.02,NFM:0};
+function flag(el, ok){ el.textContent = ok ? '✓ meets target' : '✕ misses target'; el.className = 'flag ' + (ok ? 'ok' : 'no'); }
+function render(){
+  const s = state(), n = $('catch').value;
+  $('v_dPw').textContent = (s.dPw>=0?'+':'') + Math.round(s.dPw*100) + ' %';
+  $('v_dPs').textContent = (s.dPs>=0?'+':'') + Math.round(s.dPs*100) + ' %';
+  $('v_dT').textContent = '+' + s.dT.toFixed(1) + ' °C';
+  $('v_N').textContent = Math.round(s.N*100) + ' %';
+  $('v_A').textContent = (s.A*100).toFixed(1) + ' %';
+  $('v_NFM').textContent = Math.round(s.NFM*100) + ' %';
+  const c = S.catchments[n];
+  $('cinfo').textContent = `Karst index ${c.karst_index.toFixed(2)} · arable ${(c.frac_arable*100).toFixed(0)} % · pasture ${(c.frac_pasture*100).toFixed(0)} % · rainfall ${Math.round(c.P_mean)} mm/yr`;
+  const p = predict(n, s), q = predict(n, SQ), qf = predict(n, {...SQ});
+  const fl = (p.flood / qf.flood - 1) * 100;
+  $('t_flood').textContent = (fl>=0?'+':'') + fl.toFixed(1) + ' %'; flag($('f_flood'), fl <= 5);
+  $('t_rel').textContent = p.rel.toFixed(0) + ' %'; $('d_rel').textContent = `summer days supplied; today ${q.rel.toFixed(0)} %`; flag($('f_rel'), p.rel >= q.rel - 5);
+  $('t_no3').textContent = p.no3.toFixed(2); flag($('f_no3'), p.no3 <= 2.6);
+  $('t_farm').textContent = p.farm.toFixed(0); flag($('f_farm'), p.farm >= 85);
+  drawChart(s);
+}
+function drawChart(s){
+  const el = $('chart'), W = el.clientWidth || 700, H = 250, m = {l:86,r:16,t:8,b:28};
+  const data = names.map(n => ({n, v: predict(n, s).no3})).sort((a,b) => b.v - a.v);
+  const xmax = Math.max(5, ...data.map(d => d.v)) * 1.05, bw = (H - m.t - m.b) / data.length;
+  const x = v => m.l + v / xmax * (W - m.l - m.r);
+  let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Simulated nitrate by catchment">`;
+  for (let g = 0; g <= xmax; g += 1){ svg += `<line x1="${x(g)}" x2="${x(g)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--border)"/><text x="${x(g)}" y="${H-10}" text-anchor="middle">${g}</text>`; }
+  data.forEach((d,i) => {
+    const y = m.t + i*bw + 3, h = bw - 6, sel = d.n === $('catch').value;
+    svg += `<text x="${m.l-8}" y="${y+h/2+4}" text-anchor="end" style="font-weight:${sel?700:400};fill:var(--text-${sel?'primary':'secondary'})">${d.n.charAt(0)+d.n.slice(1).toLowerCase()}</text>`;
+    svg += `<rect x="${m.l}" y="${y}" width="${Math.max(0,x(d.v)-m.l)}" height="${h}" rx="4" fill="var(--series-1)" opacity="${sel?1:0.55}"/>`;
+    svg += `<rect class="hit" data-n="${d.n}" data-v="${d.v.toFixed(2)}" x="${m.l}" y="${y-3}" width="${W-m.l-m.r}" height="${bw}" fill="transparent"/>`;
+  });
+  svg += `<line x1="${x(2.6)}" x2="${x(2.6)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--text-secondary)" stroke-width="2" stroke-dasharray="4 3"/>`;
+  svg += `</svg>`;
+  el.innerHTML = svg + '<div class="tip" id="tip"></div>';
+  const tip = $('tip');
+  el.querySelectorAll('.hit').forEach(r => {
+    r.addEventListener('mousemove', e => { const b = el.getBoundingClientRect(); tip.style.display='block'; tip.style.left=(e.clientX-b.left+12)+'px'; tip.style.top=(e.clientY-b.top-10)+'px';
+      tip.innerHTML = `<b>${r.dataset.n.charAt(0)+r.dataset.n.slice(1).toLowerCase()}</b><br>${r.dataset.v} mg/l N ${(+r.dataset.v<=2.6)?'(meets target)':'(above target)'}`; });
+    r.addEventListener('mouseleave', () => tip.style.display='none');
+    r.addEventListener('click', () => { $('catch').value = r.dataset.n; render(); });
+  });
+}
+document.querySelectorAll('input,select').forEach(i => i.addEventListener('input', render));
+document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => { const [a,c,d] = b.dataset.p.split(','); $('dPw').value=a; $('dPs').value=c; $('dT').value=d; render(); }));
+const tb = document.querySelector('#rank tbody');
+RANK.slice(0,6).forEach(r => { tb.innerHTML += `<tr><td>${r.option}</td><td class="n">${(r.robustness*100).toFixed(0)} %</td><td class="n">${r.nitrate.toFixed(2)}</td><td class="n">${r.reliability.toFixed(0)} %</td></tr>`; });
+window.addEventListener('resize', render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+relationship eb90c9da-92cb-465a-9dcc-5849edd9b676
+	fromColumn: fact_scores.station
+	toColumn: dim_catchment.station
+
+relationship 98132454-0eb3-4e50-8a51-43889cfdd285
+	fromColumn: fact_signatures.station
+	toColumn: dim_catchment.station
+
+relationship bd835244-130e-4dcc-867d-332fc68cad1e
+	fromColumn: fact_flows_monthly.station
+	toColumn: dim_catchment.station
+
+relationship 775c2608-7e04-4be2-a355-da3dc7eb260a
+	fromColumn: fact_sensitivity.station
+	toColumn: dim_catchment.station
+
+relationship 3b4d2396-3f6e-4ba7-8e62-b9b111baf85a
+	fromColumn: fact_uncertainty.station
+	toColumn: dim_catchment.station
+
+relationship 7c310efc-9e40-4412-b50d-d18a80b9cd8e
+	fromColumn: fact_nitrate.station
+	toColumn: dim_catchment.station
+
+relationship 1429884d-ec63-4a88-b1c0-33158c4ac2e8
+	fromColumn: fact_scenarios.station
+	toColumn: dim_catchment.station
+
+relationship f4c0394f-ad1d-465e-830f-d1fed608155d
+	fromColumn: fact_landcover.station
+	toColumn: dim_catchment.station
+
+relationship 0d1cfc3c-9462-4da0-95ef-e0a65c0e2b06
+	fromColumn: fact_ungauged.station
+	toColumn: dim_catchment.station
+
+relationship c68d9f32-8cfc-45f7-8562-8e671d74147d
+	fromColumn: fact_parameters.station
+	toColumn: dim_catchment.station
+

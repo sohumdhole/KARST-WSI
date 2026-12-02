@@ -1,0 +1,111 @@
+table fact_scores
+	lineageTag: 69b3baef-a22a-4929-8c56-82520dc017f6
+
+	measure 'KGE karst' = CALCULATE(AVERAGE(fact_scores[kge_val]), fact_scores[model] = "KARST-WSI")
+		formatString: 0.000
+		lineageTag: dfdcf94a-21fe-46fb-929e-0457d1508f73
+
+	measure 'KGE baseline' = CALCULATE(AVERAGE(fact_scores[kge_val]), fact_scores[model] = "Baseline WSIMOD")
+		formatString: 0.000
+		lineageTag: 464ba9a3-8710-40b5-8be0-77f2e0913d3b
+
+	measure 'KGE benchmark' = CALCULATE(AVERAGE(fact_scores[kge_val]), fact_scores[model] = "IHRN benchmark")
+		formatString: 0.000
+		lineageTag: fff066c6-c808-4433-a345-5eee0bfbb888
+
+	measure 'KGE gain' = [KGE karst] - [KGE baseline]
+		formatString: +0.000;-0.000;0.000
+		lineageTag: 7d8124dd-f857-48cf-84db-8f0ffe1c550c
+
+	measure 'Median KGE karst' = CALCULATE(MEDIAN(fact_scores[kge_val]), fact_scores[model] = "KARST-WSI")
+		formatString: 0.000
+		lineageTag: 52846de2-1b07-4250-b7aa-5463dd599b01
+
+	measure 'Median KGE baseline' = CALCULATE(MEDIAN(fact_scores[kge_val]), fact_scores[model] = "Baseline WSIMOD")
+		formatString: 0.000
+		lineageTag: bf8875ec-f4ea-49f3-bc44-96dd6e2fdc8c
+
+	measure 'Median KGE benchmark' = CALCULATE(MEDIAN(fact_scores[kge_val]), fact_scores[model] = "IHRN benchmark")
+		formatString: 0.000
+		lineageTag: ffbfc85e-0c7d-406e-8095-05ee83b9898a
+
+	measure 'Median log-NSE karst' = CALCULATE(MEDIAN(fact_scores[lognse_val]), fact_scores[model] = "KARST-WSI")
+		formatString: 0.000
+		lineageTag: e5ea8cba-0f5f-4d8b-8625-36356f6c5562
+
+	measure 'Median KGE gain' = MEDIANX(VALUES(dim_catchment[station]), [KGE gain])
+		formatString: +0.000;-0.000;0.000
+		lineageTag: 36613427-bd77-46d2-a94a-c7e0d9a374d8
+
+	measure 'Catchments improved' = COUNTROWS(FILTER(VALUES(dim_catchment[station]), [KGE karst] > [KGE baseline]))
+		formatString: 0
+		lineageTag: 33998f30-c303-480c-850d-7e733fd6c8a3
+
+	measure 'Validation KGE' = AVERAGE(fact_scores[kge_val])
+		formatString: 0.000
+		lineageTag: 6701c936-ea7e-4053-8665-f33828f12d1d
+
+	measure 'Median validation KGE' = MEDIAN(fact_scores[kge_val])
+		formatString: 0.000
+		lineageTag: 59d773ce-cab5-4c36-a791-f38c8fdf05c8
+
+	column station
+		dataType: int64
+		lineageTag: 96e2caf6-7d28-490d-bd77-08c98babe054
+		summarizeBy: none
+		sourceColumn: station
+
+		annotation SummarizationSetBy = Automatic
+
+	column model
+		dataType: string
+		lineageTag: d89a7475-5538-40ac-937d-d1ecdcbfa8b4
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column kge_cal
+		dataType: double
+		lineageTag: b999436e-76ec-4a4b-a183-12845c819ffd
+		summarizeBy: sum
+		sourceColumn: kge_cal
+
+		annotation SummarizationSetBy = Automatic
+
+	column kge_val
+		dataType: double
+		lineageTag: b8bb0ca7-f696-466d-92d3-d7f971953f2f
+		summarizeBy: sum
+		sourceColumn: kge_val
+
+		annotation SummarizationSetBy = Automatic
+
+	column nse_val
+		dataType: double
+		lineageTag: aebd0c14-f1c8-4218-a399-53a415fec913
+		summarizeBy: sum
+		sourceColumn: nse_val
+
+		annotation SummarizationSetBy = Automatic
+
+	column lognse_val
+		dataType: double
+		lineageTag: 8cec65cf-69ab-4ccc-a626-fa4565136380
+		summarizeBy: sum
+		sourceColumn: lognse_val
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_scores = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_scores.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"station", Int64.Type}, {"model", Text.Type}, {"kge_cal", type number}, {"kge_val", type number}, {"nse_val", type number}, {"lognse_val", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

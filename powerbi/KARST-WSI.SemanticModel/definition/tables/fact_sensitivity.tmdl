@@ -1,0 +1,51 @@
+table fact_sensitivity
+	lineageTag: 8294be63-dc7b-493c-81dd-8ddf4737969b
+
+	measure 'Total-order S_T' = AVERAGE(fact_sensitivity[ST])
+		formatString: 0.00
+		lineageTag: 7ecfa215-f2c6-422c-8784-bd9955166376
+
+	column station
+		dataType: int64
+		lineageTag: f1da1578-c03c-490c-ab29-18b387cfbed0
+		summarizeBy: none
+		sourceColumn: station
+
+		annotation SummarizationSetBy = Automatic
+
+	column parameter
+		dataType: string
+		lineageTag: 39c91edb-2746-4331-bce6-7a4f61da6a70
+		summarizeBy: none
+		sourceColumn: parameter
+
+		annotation SummarizationSetBy = Automatic
+
+	column ST
+		dataType: double
+		lineageTag: 4f288456-7448-402a-9325-81a5742875e0
+		summarizeBy: sum
+		sourceColumn: ST
+
+		annotation SummarizationSetBy = Automatic
+
+	column param_group
+		dataType: string
+		lineageTag: d3275b5a-8c10-4283-acfc-0cc070a4ce5e
+		summarizeBy: none
+		sourceColumn: param_group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_sensitivity = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_sensitivity.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"station", Int64.Type}, {"parameter", Text.Type}, {"ST", type number}, {"param_group", Text.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

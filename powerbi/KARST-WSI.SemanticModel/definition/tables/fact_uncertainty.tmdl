@@ -1,0 +1,91 @@
+table fact_uncertainty
+	lineageTag: c7b38380-8412-4960-a9f9-6592e031c8bc
+
+	measure 'GLUE coverage' = MEDIAN(fact_uncertainty[glue_coverage])
+		formatString: 0%
+		lineageTag: cf2c9a90-b8ac-422a-ad0a-37b53629c88c
+
+	measure 'IHRN band coverage' = MEDIAN(fact_uncertainty[ihrn_coverage])
+		formatString: 0%
+		lineageTag: 80e15cc9-b08e-44e1-b2df-f28234aa8728
+
+	measure 'Karst share of sensitivity' = MEDIAN(fact_uncertainty[karst_share_ST])
+		formatString: 0%
+		lineageTag: 562f176c-eeef-4ce4-948d-7de5f43442c7
+
+	column station
+		dataType: int64
+		lineageTag: 3e93bb99-623f-44c0-8499-2a90c5b2e3f9
+		summarizeBy: none
+		sourceColumn: station
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_behavioural
+		dataType: int64
+		lineageTag: 9dd3f5e3-4659-4ae1-bd67-7099cb4e30fa
+		summarizeBy: sum
+		sourceColumn: n_behavioural
+
+		annotation SummarizationSetBy = Automatic
+
+	column glue_coverage
+		dataType: double
+		lineageTag: 1d3d3b25-3499-483d-9473-db3011c2ea68
+		summarizeBy: sum
+		sourceColumn: glue_coverage
+
+		annotation SummarizationSetBy = Automatic
+
+	column ihrn_coverage
+		dataType: double
+		lineageTag: ba202a66-eabd-421e-894a-08faf0d0bdcb
+		summarizeBy: sum
+		sourceColumn: ihrn_coverage
+
+		annotation SummarizationSetBy = Automatic
+
+	column glue_rel_width
+		dataType: double
+		lineageTag: 2e13795e-68d9-4a34-be3a-437c8f1254fc
+		summarizeBy: sum
+		sourceColumn: glue_rel_width
+
+		annotation SummarizationSetBy = Automatic
+
+	column ihrn_rel_width
+		dataType: double
+		lineageTag: 185cf3ea-e67b-4c41-8fa5-da3a86f6ae29
+		summarizeBy: sum
+		sourceColumn: ihrn_rel_width
+
+		annotation SummarizationSetBy = Automatic
+
+	column glue_median_kge_val
+		dataType: double
+		lineageTag: 52426257-94b7-47a0-8fe2-0e1d659e3f66
+		summarizeBy: sum
+		sourceColumn: glue_median_kge_val
+
+		annotation SummarizationSetBy = Automatic
+
+	column karst_share_ST
+		dataType: double
+		lineageTag: 54211669-20de-486e-8d65-2e2d48d29c0b
+		summarizeBy: sum
+		sourceColumn: karst_share_ST
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_uncertainty = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_uncertainty.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"station", Int64.Type}, {"n_behavioural", Int64.Type}, {"glue_coverage", type number}, {"ihrn_coverage", type number}, {"glue_rel_width", type number}, {"ihrn_rel_width", type number}, {"glue_median_kge_val", type number}, {"karst_share_ST", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

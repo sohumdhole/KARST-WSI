@@ -1,0 +1,14 @@
+data/raw_local/
+data/raw/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Power BI local cache and settings
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+# raw downloads kept outside the repo
+met_eireann_daily/
+met_eireann_daily.zip
+/fetch_met_eireann.py

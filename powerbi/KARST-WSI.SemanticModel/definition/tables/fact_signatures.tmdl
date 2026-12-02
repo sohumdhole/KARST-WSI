@@ -1,0 +1,91 @@
+table fact_signatures
+	lineageTag: 9a2eb1a8-889a-4bbc-b272-caff4f3ada6f
+
+	measure 'Baseflow index' = AVERAGE(fact_signatures[BFI])
+		formatString: 0.00
+		lineageTag: 557f3d9a-e449-4d02-83e2-cb83955ec5fe
+
+	measure 'Recession constant' = AVERAGE(fact_signatures[k_rec])
+		formatString: 0.000
+		lineageTag: 615d516b-3093-4da7-ae10-9b9b8d6416f8
+
+	measure 'Flashiness' = AVERAGE(fact_signatures[RB_flash])
+		formatString: 0.00
+		lineageTag: 1d2d45cd-8b9c-415e-9b78-d8ee8aaafdb3
+
+	column station
+		dataType: int64
+		lineageTag: b4c8746d-9bc9-48f0-b89c-fe11a973ca30
+		summarizeBy: none
+		sourceColumn: station
+
+		annotation SummarizationSetBy = Automatic
+
+	column series
+		dataType: string
+		lineageTag: 44a02f6a-8325-46ed-a071-e2c8c4bdf5ed
+		summarizeBy: none
+		sourceColumn: series
+
+		annotation SummarizationSetBy = Automatic
+
+	column BFI
+		dataType: double
+		lineageTag: d3d220e7-1365-4a79-86ed-aeac626cd31e
+		summarizeBy: sum
+		sourceColumn: BFI
+
+		annotation SummarizationSetBy = Automatic
+
+	column k_rec
+		dataType: double
+		lineageTag: f03389b8-0cf9-423e-8b0e-7ab3a099a1fa
+		summarizeBy: sum
+		sourceColumn: k_rec
+
+		annotation SummarizationSetBy = Automatic
+
+	column RB_flash
+		dataType: double
+		lineageTag: 2f492f9b-3a9c-4205-94ca-5333504cc0f2
+		summarizeBy: sum
+		sourceColumn: RB_flash
+
+		annotation SummarizationSetBy = Automatic
+
+	column Q95
+		dataType: double
+		lineageTag: c802fc18-1c45-452e-b2ac-b2fe2ffb97db
+		summarizeBy: sum
+		sourceColumn: Q95
+
+		annotation SummarizationSetBy = Automatic
+
+	column Q5
+		dataType: double
+		lineageTag: 09be0d1a-1398-4cdb-b7f1-5d944696554e
+		summarizeBy: sum
+		sourceColumn: Q5
+
+		annotation SummarizationSetBy = Automatic
+
+	column Qmean
+		dataType: double
+		lineageTag: 0f0d0078-e2a0-4371-bc45-e643d9ca4caa
+		summarizeBy: sum
+		sourceColumn: Qmean
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_signatures = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_signatures.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"station", Int64.Type}, {"series", Text.Type}, {"BFI", type number}, {"k_rec", type number}, {"RB_flash", type number}, {"Q95", type number}, {"Q5", type number}, {"Qmean", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

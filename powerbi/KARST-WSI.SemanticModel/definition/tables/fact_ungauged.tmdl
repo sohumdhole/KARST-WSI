@@ -1,0 +1,71 @@
+table fact_ungauged
+	lineageTag: 2c101c5a-bd5b-4fa0-8575-a8f6c7e43f77
+
+	measure 'Median KGE (ungauged test)' = MEDIAN(fact_ungauged[kge])
+		formatString: 0.000
+		lineageTag: 0bb0463a-5213-4733-814f-ee1669efb7c9
+
+	measure 'Median KGE calibrated' = CALCULATE(MEDIAN(fact_ungauged[kge]), fact_ungauged[method] = "1 Calibrated (gauged)")
+		formatString: 0.000
+		lineageTag: effddc90-e0ed-4988-ba83-1c3fde75634f
+
+	measure 'Median KGE random forest' = CALCULATE(MEDIAN(fact_ungauged[kge]), fact_ungauged[method] = "2 Random forest")
+		formatString: 0.000
+		lineageTag: 95bab3e9-30b6-48f8-aea7-b3a97727633a
+
+	measure 'Median KGE similarity donors' = CALCULATE(MEDIAN(fact_ungauged[kge]), fact_ungauged[method] = "3 Similarity donors")
+		formatString: 0.000
+		lineageTag: 0254486b-27de-4b57-a806-0127aab7034a
+
+	measure 'Median KGE nearest donor' = CALCULATE(MEDIAN(fact_ungauged[kge]), fact_ungauged[method] = "4 Nearest donor")
+		formatString: 0.000
+		lineageTag: e5f78545-70d6-4e89-9b90-b4930d83869e
+
+	measure 'KGE calibrated' = CALCULATE(AVERAGE(fact_ungauged[kge]), fact_ungauged[method] = "1 Calibrated (gauged)")
+		formatString: 0.000
+		lineageTag: cabb8ef2-2f49-4aff-9919-ed06e46da60d
+
+	measure 'KGE random forest' = CALCULATE(AVERAGE(fact_ungauged[kge]), fact_ungauged[method] = "2 Random forest")
+		formatString: 0.000
+		lineageTag: 20173f5a-f5f0-489e-ad8f-f94416d70b8f
+
+	measure 'KGE lost when ungauged' = AVERAGEX(VALUES(dim_catchment[station]), [KGE calibrated] - [KGE random forest])
+		formatString: 0.000
+		lineageTag: fee48b4e-b2da-46a1-a8c2-d4876ff306ca
+
+	column station
+		dataType: int64
+		lineageTag: 4bca2007-fb76-4dcf-b130-6792ab973801
+		summarizeBy: none
+		sourceColumn: station
+
+		annotation SummarizationSetBy = Automatic
+
+	column method
+		dataType: string
+		lineageTag: 778c2fe0-a6ca-47a9-aeec-2f2119008a02
+		summarizeBy: none
+		sourceColumn: method
+
+		annotation SummarizationSetBy = Automatic
+
+	column kge
+		dataType: double
+		lineageTag: 9b3687bd-7dff-4783-90f0-cc15c1c9f6ab
+		summarizeBy: sum
+		sourceColumn: kge
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_ungauged = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_ungauged.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"station", Int64.Type}, {"method", Text.Type}, {"kge", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

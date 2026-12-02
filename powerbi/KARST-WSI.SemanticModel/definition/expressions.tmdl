@@ -1,0 +1,5 @@
+expression DataFolder = "C:\Users\Sohum\OneDrive\Documents\KARST-WSI\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: bab95b4a-086b-42d4-a978-d1df7208bb73
+
+	annotation PBI_ResultType = Text
+

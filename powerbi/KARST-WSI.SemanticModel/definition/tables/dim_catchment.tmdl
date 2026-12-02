@@ -1,0 +1,231 @@
+table dim_catchment
+	lineageTag: 57e5cb42-604c-4c83-8d9c-5bd49d0282c2
+
+	measure 'Catchments' = COUNTROWS(dim_catchment)
+		formatString: 0
+		lineageTag: 6ad7da49-a06e-4128-94ce-4e412a939036
+
+	measure 'Mean karst index' = AVERAGE(dim_catchment[karst_index])
+		formatString: 0.00
+		lineageTag: 1de04cfe-4e7e-434f-8dec-eb2524bcd05c
+
+	measure 'Karst catchments' = CALCULATE(COUNTROWS(dim_catchment), dim_catchment[karst_class] = "Karst (>0.2)")
+		formatString: 0
+		lineageTag: db2f7d5f-225a-419d-9bf3-5fbede08c678
+
+	measure 'Latitude' = AVERAGE(dim_catchment[lat])
+		formatString: 0.00
+		lineageTag: e4c55934-3f35-408f-939a-8692169230e9
+
+	measure 'Longitude' = AVERAGE(dim_catchment[lon])
+		formatString: 0.00
+		lineageTag: e84a57b8-59c4-49ad-999d-fb840473e98c
+
+	measure 'Area km2' = SUM(dim_catchment[ihrn_area_km2])
+		formatString: #,0
+		lineageTag: ce4f8f48-a8f1-4ba9-b161-8fc40d7881d2
+
+	measure 'Mean SAAR' = AVERAGE(dim_catchment[saar])
+		formatString: #,0
+		lineageTag: 6c8d5589-3935-4938-9001-ce111e03117f
+
+	measure 'Median area error' = MEDIAN(dim_catchment[area_error_pct])
+		formatString: 0.0
+		lineageTag: e56c0727-a105-436c-8dbd-e09876803406
+
+	measure 'Area error' = AVERAGE(dim_catchment[area_error_pct])
+		formatString: 0.0
+		lineageTag: 1bff5fc8-81f2-4abb-877f-bf8d7da452d0
+
+	measure 'Karst landforms per 100 km2' = AVERAGE(dim_catchment[karst_landforms_per_km2]) * 100
+		formatString: 0.0
+		lineageTag: 8770f042-ef8f-4d10-a3dd-4e4a2c50fd96
+
+	column station
+		dataType: int64
+		lineageTag: ab202e60-952d-44a9-b3c6-7c3c99b117f6
+		summarizeBy: none
+		sourceColumn: station
+
+		annotation SummarizationSetBy = Automatic
+
+	column name
+		dataType: string
+		lineageTag: 100af3ff-f983-4e0f-8cc8-34b1ee3e7307
+		summarizeBy: none
+		sourceColumn: name
+
+		annotation SummarizationSetBy = Automatic
+
+	column river
+		dataType: string
+		lineageTag: fe1a6bd0-88fe-4fcb-b3c1-57ea83baf035
+		summarizeBy: none
+		sourceColumn: river
+
+		annotation SummarizationSetBy = Automatic
+
+	column basin
+		dataType: string
+		lineageTag: d0c69899-dc65-4cbe-a0ea-a7fa83a27902
+		summarizeBy: none
+		sourceColumn: basin
+
+		annotation SummarizationSetBy = Automatic
+
+	column karst_index
+		dataType: double
+		lineageTag: 76755682-1bda-4a05-9fe2-0a47975d560a
+		summarizeBy: sum
+		sourceColumn: karst_index
+
+		annotation SummarizationSetBy = Automatic
+
+	column ihrn_area_km2
+		dataType: double
+		lineageTag: 67e3333e-c8b6-482c-825f-8200657ee195
+		summarizeBy: sum
+		sourceColumn: ihrn_area_km2
+
+		annotation SummarizationSetBy = Automatic
+
+	column lat
+		dataType: double
+		lineageTag: d9dd51d1-e365-4ab8-b499-01658ef63254
+		summarizeBy: sum
+		sourceColumn: lat
+
+		annotation SummarizationSetBy = Automatic
+
+	column lon
+		dataType: double
+		lineageTag: ebe90913-5eb8-420f-9a2e-75375519db8f
+		summarizeBy: sum
+		sourceColumn: lon
+
+		annotation SummarizationSetBy = Automatic
+
+	column frac_karst_aquifer
+		dataType: double
+		lineageTag: 065cce7a-539e-4073-93c1-2cc073672a50
+		summarizeBy: sum
+		sourceColumn: frac_karst_aquifer
+
+		annotation SummarizationSetBy = Automatic
+
+	column karst_landforms_per_km2
+		dataType: double
+		lineageTag: f27651b7-1bf1-4f2d-ad3f-d8cca1d2481f
+		summarizeBy: sum
+		sourceColumn: karst_landforms_per_km2
+
+		annotation SummarizationSetBy = Automatic
+
+	column frac_agri
+		dataType: double
+		lineageTag: 877eb01e-0106-477b-8c43-d6e822f9441d
+		summarizeBy: sum
+		sourceColumn: frac_agri
+
+		annotation SummarizationSetBy = Automatic
+
+	column frac_arable
+		dataType: double
+		lineageTag: ccf6c793-9c9f-4574-9d47-4e8683e207b6
+		summarizeBy: sum
+		sourceColumn: frac_arable
+
+		annotation SummarizationSetBy = Automatic
+
+	column frac_pasture
+		dataType: double
+		lineageTag: f6253a7b-5ecb-4eb5-ab05-b733c93b9b30
+		summarizeBy: sum
+		sourceColumn: frac_pasture
+
+		annotation SummarizationSetBy = Automatic
+
+	column frac_forest
+		dataType: double
+		lineageTag: 4633ba54-6e67-4532-9603-734e1eef41d5
+		summarizeBy: sum
+		sourceColumn: frac_forest
+
+		annotation SummarizationSetBy = Automatic
+
+	column frac_peat
+		dataType: double
+		lineageTag: 5cab5f5c-1522-4349-8640-3596d45358a1
+		summarizeBy: sum
+		sourceColumn: frac_peat
+
+		annotation SummarizationSetBy = Automatic
+
+	column traces_in
+		dataType: int64
+		lineageTag: 99393e3d-8d8e-4c06-88e6-e0b774330822
+		summarizeBy: sum
+		sourceColumn: traces_in
+
+		annotation SummarizationSetBy = Automatic
+
+	column traces_out
+		dataType: int64
+		lineageTag: 525d8558-ea6e-4bb4-9da3-8e09a4ec3e03
+		summarizeBy: sum
+		sourceColumn: traces_out
+
+		annotation SummarizationSetBy = Automatic
+
+	column traces_internal
+		dataType: int64
+		lineageTag: 66ed3d67-ba12-4271-ac2c-e3fa078e9ba2
+		summarizeBy: sum
+		sourceColumn: traces_internal
+
+		annotation SummarizationSetBy = Automatic
+
+	column saar
+		dataType: double
+		lineageTag: b6829e9f-c624-481b-9047-cf34ebafea21
+		summarizeBy: sum
+		sourceColumn: saar
+
+		annotation SummarizationSetBy = Automatic
+
+	column bfisoil
+		dataType: double
+		lineageTag: 8dd32d32-22b8-4541-bd1c-82da079909e4
+		summarizeBy: sum
+		sourceColumn: bfisoil
+
+		annotation SummarizationSetBy = Automatic
+
+	column area_error_pct
+		dataType: double
+		lineageTag: dd290e6d-d4c3-48f3-96f3-7bb7f650e979
+		summarizeBy: sum
+		sourceColumn: area_error_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column karst_class
+		dataType: string
+		lineageTag: 3f64bf83-f72a-45a8-85cd-e236aea51b58
+		summarizeBy: none
+		sourceColumn: karst_class
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_catchment = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_catchment.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"station", Int64.Type}, {"name", Text.Type}, {"river", Text.Type}, {"basin", Text.Type}, {"karst_index", type number}, {"ihrn_area_km2", type number}, {"lat", type number}, {"lon", type number}, {"frac_karst_aquifer", type number}, {"karst_landforms_per_km2", type number}, {"frac_agri", type number}, {"frac_arable", type number}, {"frac_pasture", type number}, {"frac_forest", type number}, {"frac_peat", type number}, {"traces_in", Int64.Type}, {"traces_out", Int64.Type}, {"traces_internal", Int64.Type}, {"saar", type number}, {"bfisoil", type number}, {"area_error_pct", type number}, {"karst_class", Text.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

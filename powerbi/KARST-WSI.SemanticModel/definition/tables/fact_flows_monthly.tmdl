@@ -1,0 +1,76 @@
+table fact_flows_monthly
+	lineageTag: d551a059-2b1f-4c71-9d47-13c12f364b23
+
+	measure 'Observed flow' = AVERAGE(fact_flows_monthly[obs])
+		formatString: 0.00
+		lineageTag: 044cd2c8-f1a3-42c1-a662-6842c4322915
+
+	measure 'Baseline flow' = AVERAGE(fact_flows_monthly[baseline])
+		formatString: 0.00
+		lineageTag: cc964bd6-7899-443e-bf4a-55b0d6154bdb
+
+	measure 'KARST-WSI flow' = AVERAGE(fact_flows_monthly[karst])
+		formatString: 0.00
+		lineageTag: a4363d40-f0e3-4982-8787-a066bcc6e541
+
+	column obs
+		dataType: double
+		lineageTag: e91fbdbf-ab7e-4dc2-985d-b1a7173ffca7
+		summarizeBy: sum
+		sourceColumn: obs
+
+		annotation SummarizationSetBy = Automatic
+
+	column baseline
+		dataType: double
+		lineageTag: 3e163d40-d168-456a-92ff-6266dbcc1004
+		summarizeBy: sum
+		sourceColumn: baseline
+
+		annotation SummarizationSetBy = Automatic
+
+	column karst
+		dataType: double
+		lineageTag: 01ce7bb9-8c0f-4db5-98e2-b46f63854ae3
+		summarizeBy: sum
+		sourceColumn: karst
+
+		annotation SummarizationSetBy = Automatic
+
+	column station
+		dataType: int64
+		lineageTag: ece85a59-957b-4cc7-9ad5-cc998acadc7d
+		summarizeBy: none
+		sourceColumn: station
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: fba5cc26-385e-4ce9-abc4-032658289e2b
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column period
+		dataType: string
+		lineageTag: 68efd7e0-79f2-443a-bbbc-1e95392ac5d7
+		summarizeBy: none
+		sourceColumn: period
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_flows_monthly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_flows_monthly.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"obs", type number}, {"baseline", type number}, {"karst", type number}, {"station", Int64.Type}, {"month", type date}, {"period", Text.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

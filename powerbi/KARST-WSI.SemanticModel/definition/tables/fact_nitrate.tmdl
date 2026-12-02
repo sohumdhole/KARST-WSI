@@ -1,0 +1,111 @@
+table fact_nitrate
+	lineageTag: 7760a146-6beb-4762-913a-8294fa858d47
+
+	measure 'Observed TON' = AVERAGE(fact_nitrate[obs_fwmc])
+		formatString: 0.00
+		lineageTag: 6e223409-24f0-4da2-9400-0707d13ff965
+
+	measure 'Simulated TON' = AVERAGE(fact_nitrate[sim_fwmc])
+		formatString: 0.00
+		lineageTag: 1e9db64c-a826-47d0-937e-bd20f16e9acf
+
+	measure 'TON bias' = DIVIDE([Simulated TON] - [Observed TON], [Observed TON])
+		formatString: +0%;-0%;0%
+		lineageTag: 287bc3f5-5b45-42c7-8434-706d54b42761
+
+	measure 'Quickflow share' = AVERAGE(fact_nitrate[share_quick])
+		formatString: 0%
+		lineageTag: 56c1909b-94c8-4a50-bcb1-cf9bbf5ffd4b
+
+	measure 'Conduit share' = AVERAGE(fact_nitrate[share_conduit])
+		formatString: 0%
+		lineageTag: 6db68924-2442-4d1f-8395-077984e9fa51
+
+	measure 'Matrix share' = AVERAGE(fact_nitrate[share_matrix])
+		formatString: 0%
+		lineageTag: fb8b3ebe-617d-402c-b87b-e4f4e79e1470
+
+	column catchment
+		dataType: string
+		lineageTag: 6411ab9f-edb0-4d31-ab2e-5b0c204d5b9a
+		summarizeBy: none
+		sourceColumn: catchment
+
+		annotation SummarizationSetBy = Automatic
+
+	column station
+		dataType: int64
+		lineageTag: 965dc2c6-1391-40a7-8390-67bca55022bb
+		summarizeBy: none
+		sourceColumn: station
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		lineageTag: 52866bbc-3a0d-4e98-8cfd-00d81e67eb10
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column sim_fwmc
+		dataType: double
+		lineageTag: 5683ff25-ded5-4135-8a01-040cb795d71f
+		summarizeBy: sum
+		sourceColumn: sim_fwmc
+
+		annotation SummarizationSetBy = Automatic
+
+	column obs_fwmc
+		dataType: double
+		lineageTag: c19ad8c4-bba5-41a1-949c-4310946c8235
+		summarizeBy: sum
+		sourceColumn: obs_fwmc
+
+		annotation SummarizationSetBy = Automatic
+
+	column share_quick
+		dataType: double
+		lineageTag: 77146a56-9e27-4e3e-88f5-4cc9523dcb8f
+		summarizeBy: sum
+		sourceColumn: share_quick
+
+		annotation SummarizationSetBy = Automatic
+
+	column share_conduit
+		dataType: double
+		lineageTag: c2ae02f8-8c8f-4571-8695-fed55e966095
+		summarizeBy: sum
+		sourceColumn: share_conduit
+
+		annotation SummarizationSetBy = Automatic
+
+	column share_matrix
+		dataType: double
+		lineageTag: 6531053a-2ec6-427e-95a7-eae3ebf3f2c9
+		summarizeBy: sum
+		sourceColumn: share_matrix
+
+		annotation SummarizationSetBy = Automatic
+
+	column period
+		dataType: string
+		lineageTag: bbce51ef-0d9c-4d83-96f9-2bb903cf5da8
+		summarizeBy: none
+		sourceColumn: period
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_nitrate = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_nitrate.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"catchment", Text.Type}, {"station", Int64.Type}, {"year", Int64.Type}, {"sim_fwmc", type number}, {"obs_fwmc", type number}, {"share_quick", type number}, {"share_conduit", type number}, {"share_matrix", type number}, {"period", Text.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

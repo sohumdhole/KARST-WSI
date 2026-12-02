@@ -1,0 +1,16 @@
+{
+  "name": "KARST-WSI",
+  "dataColors": [
+    "#2E86AB",
+    "#E4572E",
+    "#76B041",
+    "#D98E04",
+    "#7B5CD6",
+    "#2A9D8F",
+    "#D1495B",
+    "#0B6E99"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1F2937",
+  "tableAccent": "#1F3B73"
+}

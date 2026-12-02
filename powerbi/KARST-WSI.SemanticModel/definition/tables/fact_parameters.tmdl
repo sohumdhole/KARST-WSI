@@ -1,0 +1,75 @@
+table fact_parameters
+	lineageTag: d57c899a-6379-4f5f-a864-8f79e3144e80
+
+	measure 'Median normalised value' = MEDIAN(fact_parameters[value_norm])
+		formatString: 0.00
+		lineageTag: 263853f6-df27-4f1f-ba3d-f8367f6397f9
+
+	measure 'Conduit fraction fc' = CALCULATE(AVERAGE(fact_parameters[value]), fact_parameters[parameter] = "fc")
+		formatString: 0.00
+		lineageTag: d0719cdf-2e5d-4148-ab68-249b45489196
+
+	measure 'Exchange gamma' = CALCULATE(AVERAGE(fact_parameters[value]), fact_parameters[parameter] = "gamma")
+		formatString: +0.00;-0.00;0.00
+		lineageTag: a58a6d6b-ea7b-4a14-b610-20b7c702e072
+
+	measure 'Matrix residence km' = CALCULATE(AVERAGE(fact_parameters[value]), fact_parameters[parameter] = "km")
+		formatString: 0
+		lineageTag: cf31f6c9-eb98-4f05-9b10-f2de61818fb8
+
+	measure 'Turlough threshold Cth' = CALCULATE(AVERAGE(fact_parameters[value]), fact_parameters[parameter] = "Cth")
+		formatString: 0
+		lineageTag: ad2b905b-8cc2-4fb6-9613-bcc7bcd8ec00
+
+	column station
+		dataType: int64
+		lineageTag: ec8986cd-9442-41fb-a2d4-725e1b842c49
+		summarizeBy: none
+		sourceColumn: station
+
+		annotation SummarizationSetBy = Automatic
+
+	column parameter
+		dataType: string
+		lineageTag: 141aed5a-00ea-4165-8e09-fd491f74e253
+		summarizeBy: none
+		sourceColumn: parameter
+
+		annotation SummarizationSetBy = Automatic
+
+	column value
+		dataType: double
+		lineageTag: 38c369db-84f0-48b0-a7e1-95febae3c607
+		summarizeBy: sum
+		sourceColumn: value
+
+		annotation SummarizationSetBy = Automatic
+
+	column value_norm
+		dataType: double
+		lineageTag: 149b6d5a-01f7-4dea-a2ca-1574beb31a03
+		summarizeBy: sum
+		sourceColumn: value_norm
+
+		annotation SummarizationSetBy = Automatic
+
+	column param_group
+		dataType: string
+		lineageTag: 06e3a486-498e-4fd7-b7c5-fc266793203f
+		summarizeBy: none
+		sourceColumn: param_group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_parameters = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_parameters.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"station", Int64.Type}, {"parameter", Text.Type}, {"value", type number}, {"value_norm", type number}, {"param_group", Text.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
